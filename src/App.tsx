@@ -26,3 +26,13 @@ function App() {
 }
 
 export default App;
+
+{
+  "meta": {
+    "url": "/api/self-assign",
+    "method": "POST",
+    "status": 201
+  },
+  "data": "Promoción asignada correctamente."
+}
+

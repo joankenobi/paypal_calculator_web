@@ -1,7 +1,10 @@
 import { useState, Fragment } from "react";
 import { useForm } from "react-hook-form";
+import {api, ExcelSchema}  from "../api/Api"
 
-export function CalculatorPage() {
+
+export async function CalculatorPage() {
+    const excelData:ExcelSchema = await api.excelToList()
 
     const { register, handleSubmit, formState: {} } = useForm();
 
@@ -13,10 +16,11 @@ export function CalculatorPage() {
         setMonto(event.target.value);
     };
 
-    const diaTasa = 34.3 // 1 USDT = 34 Bs para cambios paypal (actualiza constantemente)
-    let binanceTasa = 38 // 1 USDT = 38 Bs (actualiza constantemente)
-    const USDTfee = (monto: number) => { return (monto * (1 - (10 / 100))) }
-    const Zinlifee = (monto: number) => { return (monto * (1 - (14 / 100))) }
+    const diaTasa = excelData.bsDollar? Number(excelData.bsDollar) : 34.3 // 1 USDT = 34 Bs para cambios paypal (actualiza constantemente)
+    let binanceTasa = excelData.bsDollar? Number(excelData.bsDollar) : 38 // 1 USDT = 38 Bs (actualiza constantemente)
+    const ganancia = excelData.profitPercent? Number(excelData.profitPercent) : 10
+    const USDTfee = (monto: number) => { return (monto * (1 - (ganancia / 100))) }
+    const Zinlifee = (monto: number) => { return (monto * (1 - (ganancia / 100))) }
     
     
     const montoRecibido = (paypalmonto: number, monto: number) => {
@@ -26,7 +30,8 @@ export function CalculatorPage() {
     }
     
     const paypalFee = (monto: number, minus: boolean) => {
-        const paypalmonto = minus ? ((monto * (1 - (5.4 / 100))) - 0.3) : ((monto * (1 + (5.4 / 100))) + 0.3)
+        const paypalFeesNum = excelData.paypalFees? Number(excelData.paypalFees) : 0.3
+        const paypalmonto = minus ? ((monto * (1 - (5.4 / 100))) - paypalFeesNum) : ((monto * (1 + (5.4 / 100))) + paypalFeesNum)
         return paypalmonto
     }
 
